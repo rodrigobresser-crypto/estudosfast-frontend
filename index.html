@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0F0F1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EstudoFast">
+<meta name="description" content="Estude Química, Física, Biologia e Matemática de forma rápida e viciante.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>EstudoFast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0F0F1A;--bg2:#1A1A2E;--bg3:#16213E;
+  --purple:#7C3AED;--amber:#F59E0B;--green:#10B981;--blue:#3B82F6;--red:#FF3366;
+  --text:#F1F5F9;--muted:#94A3B8;--card:#1E1E35;--border:rgba(255,255,255,0.08);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Inter',sans-serif;color:var(--text)}
+h1,h2,h3,.xp-label,.subj-name,.streak-num,.btn-primary,.btn-secondary,.nav-item,.logo{font-family:'Space Grotesk',sans-serif}
+
+.app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:10}
+.logo{font-size:20px;font-weight:700;color:var(--purple)}
+.logo span{color:var(--amber)}
+.top-stats{display:flex;gap:12px;align-items:center}
+.streak{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--amber)}
+.streak-num{font-size:15px;font-weight:700}
+.xp-pill{background:rgba(124,58,237,0.2);border:1px solid var(--purple);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:500;color:#A78BFA}
+
+/* SCREENS */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:16px;display:none;background:var(--bg)}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{display:none}
+
+/* HOME */
+.today-card{background:linear-gradient(135deg,rgba(124,58,237,0.25),rgba(59,130,246,0.15));border:1px solid rgba(124,58,237,0.3);border-radius:16px;padding:16px;margin-bottom:20px}
+.today-title{font-size:12px;color:#A78BFA;font-weight:500;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em}
+.today-big{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--text);margin-bottom:12px;line-height:1.3}
+.today-meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:rgba(255,255,255,0.08);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--muted)}
+
+.xp-bar-wrap{margin-bottom:20px}
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.xp-label{font-size:13px;font-weight:500}
+.xp-pts{font-size:12px;color:var(--purple)}
+.xp-track{height:8px;background:rgba(255,255,255,0.08);border-radius:8px;overflow:hidden}
+.xp-fill{height:100%;background:var(--purple);border-radius:8px;transition:width 0.6s cubic-bezier(.34,1.56,.64,1)}
+
+.section-label{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px}
+.subj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.subj-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);cursor:pointer;transition:transform 0.1s,border-color 0.15s;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none}
+.subj-card:active{transform:scale(0.96)}
+.subj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.subj-card.quim::before{background:var(--purple)}
+.subj-card.fis::before{background:var(--amber)}
+.subj-card.bio::before{background:var(--green)}
+.subj-card.mat::before{background:var(--blue)}
+.subj-icon{font-size:26px;margin-bottom:8px}
+.subj-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.subj-prog{font-size:11px;color:var(--muted);margin-bottom:8px}
+.mini-bar{height:4px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden}
+.mini-fill{height:100%;border-radius:4px}
+.mini-fill.quim{background:var(--purple)}
+.mini-fill.fis{background:var(--amber)}
+.mini-fill.bio{background:var(--green)}
+.mini-fill.mat{background:var(--blue)}
+
+/* BUTTONS */
+.btn-primary{background:var(--purple);color:#fff;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:500;width:100%;cursor:pointer;transition:opacity 0.1s,transform 0.1s;margin-bottom:10px;display:block}
+.btn-primary:active{opacity:0.85;transform:scale(0.98)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:14px;width:100%;cursor:pointer;transition:background 0.15s;margin-bottom:10px;display:block}
+.btn-secondary:active{background:rgba(255,255,255,0.05)}
+
+/* SUBJECT SCREEN */
+.back-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;margin-bottom:16px;padding:0;font-family:'Inter',sans-serif}
+.subj-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.subj-header-icon{font-size:32px}
+.topic-list{display:flex;flex-direction:column;gap:8px}
+.topic-item{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:border-color 0.15s,transform 0.1s}
+.topic-item:active{transform:scale(0.98);border-color:rgba(255,255,255,0.2)}
+.topic-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.topic-sub{font-size:11px;color:var(--muted)}
+
+/* QUIZ */
+.quiz-wrap{height:100%;display:flex;flex-direction:column}
+.timer-bar{height:5px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-bottom:14px;flex-shrink:0}
+.timer-fill{height:100%;background:var(--green);border-radius:4px;transition:width 0.1s linear,background 0.3s}
+.lives{display:flex;gap:6px;margin-bottom:14px;flex-shrink:0}
+.life{font-size:18px;transition:opacity 0.3s,filter 0.3s}
+.life.lost{opacity:0.2;filter:grayscale(1)}
+.combo-badge{display:none;background:rgba(245,158,11,0.15);border:1px solid var(--amber);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--amber);font-weight:700;text-align:center;margin-bottom:12px;font-family:'Space Grotesk',sans-serif;flex-shrink:0}
+.q-num{font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;flex-shrink:0}
+.q-text{font-size:16px;font-weight:500;line-height:1.5;margin-bottom:18px;color:var(--text)}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.quiz-opt{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--text);cursor:pointer;transition:border-color 0.15s,background 0.15s,transform 0.1s;text-align:left;font-family:'Inter',sans-serif;line-height:1.4}
+.quiz-opt:active:not(:disabled){transform:scale(0.98)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,0.12);color:#6EE7B7}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(255,51,102,0.1);color:#FCA5A5}
+.feedback-box{background:var(--card);border-radius:14px;padding:14px;border-left:3px solid var(--green);margin-bottom:16px;display:none}
+.feedback-box.show{display:block}
+.feedback-box.err{border-left-color:var(--amber)}
+.feedback-title{font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px;font-family:'Space Grotesk',sans-serif}
+.feedback-box.err .feedback-title{color:var(--amber)}
+.feedback-text{font-size:13px;color:var(--muted);line-height:1.5}
+.fury-overlay{position:absolute;inset:0;pointer-events:none;border:2px solid var(--amber);border-radius:0;opacity:0;transition:opacity 0.3s}
+.fury-overlay.show{opacity:1;animation:furypulse 1s infinite}
+@keyframes furypulse{0%,100%{opacity:0.4}50%{opacity:0.9}}
+
+/* RANKING */
+.ranking-row{display:flex;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px solid var(--border);border-radius:10px}
+.ranking-row.me{background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2)}
+.rank-pos{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;width:28px;text-align:center;color:var(--muted)}
+.rank-pos.gold{color:var(--amber)}
+.rank-pos.silver{color:#94A3B8}
+.rank-pos.bronze{color:#CD7C4F}
+.rank-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:'Space Grotesk',sans-serif;flex-shrink:0}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-size:13px;font-weight:500}
+.rank-xp{font-size:11px;color:var(--muted)}
+.rank-badge{font-size:16px}
+
+/* PROFILE */
+.profile-hero{text-align:center;padding:20px 0}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;margin:0 auto 10px;border:3px solid rgba(124,58,237,0.5)}
+.profile-name{font-size:22px;font-weight:700;margin-bottom:4px}
+.profile-level{color:var(--purple);font-size:13px;font-weight:500;margin-bottom:20px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.stat-card{background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--border);text-align:center}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--purple)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge-card{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);text-align:center}
+.badge-card.locked{opacity:0.35;filter:grayscale(0.8)}
+.badge-icon{font-size:30px;margin-bottom:6px}
+.badge-name{font-size:12px;font-weight:500;margin-bottom:2px}
+.badge-desc{font-size:10px;color:var(--muted)}
+
+/* END SCREEN */
+.end-screen{text-align:center;padding:32px 0}
+.end-trophy{font-size:72px;margin-bottom:16px;display:block}
+.end-title{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin-bottom:8px}
+.end-sub{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.5}
+.xp-gained{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);border-radius:16px;padding:16px;margin-bottom:24px}
+.xp-gained-num{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--purple)}
+.xp-gained-lbl{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* BOTTOM NAV */
+.bottom-nav{background:var(--bg2);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:8px 0 6px;color:var(--muted);transition:color 0.15s;font-size:10px;font-weight:500;border:none;background:none;font-family:'Space Grotesk',sans-serif}
+.nav-item.active{color:var(--purple)}
+.nav-item i{font-size:22px}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(16,185,129,0.95);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;font-family:'Space Grotesk',sans-serif;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{background:rgba(255,51,102,0.95)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">estudo<span>fast</span></div>
+    <div class="top-stats">
+      <div class="streak">🔥 <span class="streak-num" id="streakNum">7</span></div>
+      <div class="xp-pill" id="xpPill">2.340 XP</div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="today-card">
+        <div class="today-title">🎯 Missão de hoje</div>
+        <div class="today-big">Biologia te derruba?<br>Bora atacar células!</div>
+        <div class="today-meta">
+          <span class="tag">⏱ 10 min</span>
+          <span class="tag">🧬 5 questões</span>
+          <span class="tag">+150 XP</span>
+        </div>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-row">
+          <span class="xp-label">Nível 8</span>
+          <span class="xp-pts" id="xpPts">2.340 / 3.000 XP</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:78%"></div></div>
+      </div>
+      <div class="section-label">Suas matérias</div>
+      <div class="subj-grid">
+        <div class="subj-card quim" onclick="openSubject('quimica')">
+          <div class="subj-icon">⚗️</div>
+          <div class="subj-name">Química</div>
+          <div class="subj-prog">12/20 tópicos</div>
+          <div class="mini-bar"><div class="mini-fill quim" style="width:60%"></div></div>
+        </div>
+        <div class="subj-card fis" onclick="openSubject('fisica')">
+          <div class="subj-icon">⚡</div>
+          <div class="subj-name">Física</div>
+          <div class="subj-prog">8/20 tópicos</div>
+          <div class="mini-bar"><div class="mini-fill fis" style="width:40%"></div></div>
+        </div>
+        <div class="subj-card bio" onclick="openSubject('biologia')">
+          <div class="subj-icon">🧬</div>
+          <div class="subj-name">Biologia</div>
+          <div class="subj-prog">5/20 tópicos</div>
+          <div class="mini-bar"><div class="mini-fill bio" style="width:25%"></div></div>
+        </div>
+        <div class="subj-card mat" onclick="openSubject('matematica')">
+          <div class="subj-icon">📐</div>
+          <div class="subj-name">Matemática</div>
+          <div class="subj-prog">15/20 tópicos</div>
+          <div class="mini-bar"><div class="mini-fill mat" style="width:75%"></div></div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">⚡ Jogar agora — missão do dia</button>
+      <button class="btn-secondary" onclick="switchScreen('ranking')">🏆 Ver ranking da turma</button>
+    </div>
+
+    <!-- SUBJECT -->
+    <div class="screen" id="screen-subject">
+      <button class="back-btn" onclick="switchScreen('home')">
+        <i class="ti ti-arrow-left"></i> voltar
+      </button>
+      <div class="subj-header">
+        <div class="subj-header-icon" id="subjIcon">⚗️</div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700" id="subjTitle">Química</div>
+          <div style="font-size:12px;color:var(--muted)">Escolha um tópico</div>
+        </div>
+      </div>
+      <div class="topic-list" id="topicList"></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="screen-quiz">
+      <div class="fury-overlay" id="furyOverlay"></div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+      <div class="lives" id="livesBar">
+        <span class="life">❤️</span><span class="life">❤️</span><span class="life">❤️</span>
+      </div>
+      <div class="combo-badge" id="comboBadge">🔥 MODO FÚRIA — 2× XP!</div>
+      <div class="q-num" id="qNum">Questão 1 de 5</div>
+      <div class="q-text" id="qText"></div>
+      <div class="quiz-opts" id="qOpts"></div>
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="fbTitle">Mandou bem!</div>
+        <div class="feedback-text" id="fbText"></div>
+      </div>
+      <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Próxima questão →</button>
+    </div>
+
+    <!-- END -->
+    <div class="screen" id="screen-end">
+      <div class="end-screen">
+        <span class="end-trophy" id="endTrophy">🏆</span>
+        <div class="end-title" id="endTitle">Missão cumprida!</div>
+        <div class="end-sub" id="endSub">Você mandou muito bem hoje!</div>
+        <div class="xp-gained">
+          <div class="xp-gained-num" id="endXP">+150 XP</div>
+          <div class="xp-gained-lbl">ganhos nesta sessão</div>
+        </div>
+        <button class="btn-primary" onclick="startQuiz()">Jogar de novo ⚡</button>
+        <button class="btn-secondary" onclick="switchScreen('home')">Voltar ao início</button>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="screen" id="screen-ranking">
+      <div class="section-label" style="margin-bottom:14px">🏆 Ranking da turma — semana</div>
+      <div id="rankingList"></div>
+      <div style="margin-top:14px;padding:12px 14px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:12px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:22px">🎯</span>
+        <div>
+          <div style="font-size:13px;font-weight:500">Sua posição: #4</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Faltam 380 XP pra subir pra #3!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar">R</div>
+        <div class="profile-name">Rodrigo</div>
+        <div class="profile-level">⚡ Nível 8 — Estudante Épico</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num">7</div><div class="stat-lbl">dias de streak</div></div>
+        <div class="stat-card"><div class="stat-num" id="totalXpStat">2.340</div><div class="stat-lbl">XP total</div></div>
+        <div class="stat-card"><div class="stat-num">89%</div><div class="stat-lbl">taxa de acerto</div></div>
+        <div class="stat-card"><div class="stat-num">47</div><div class="stat-lbl">questões hoje</div></div>
+      </div>
+      <div class="section-label">Conquistas</div>
+      <div class="badge-grid">
+        <div class="badge-card"><div class="badge-icon">🔥</div><div class="badge-name">Semana Quente</div><div class="badge-desc">7 dias seguidos</div></div>
+        <div class="badge-card"><div class="badge-icon">🧬</div><div class="badge-name">DNA Cracker</div><div class="badge-desc">Zerou genética</div></div>
+        <div class="badge-card locked"><div class="badge-icon">🏆</div><div class="badge-name">Top 1</div><div class="badge-desc">Chegue ao 1º lugar</div></div>
+        <div class="badge-card locked"><div class="badge-icon">⚡</div><div class="badge-name">Modo Fúria</div><div class="badge-desc">5 acertos seguidos</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchScreen('home')">
+      <i class="ti ti-home"></i>Início
+    </button>
+    <button class="nav-item" id="nav-ranking" onclick="switchScreen('ranking')">
+      <i class="ti ti-trophy"></i>Ranking
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchScreen('profile')">
+      <i class="ti ti-user"></i>Perfil
+    </button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const subjects={
+  quimica:{icon:'⚗️',name:'Química',topics:[
+    {name:'Tabela Periódica',sub:'Grupos, períodos e propriedades'},
+    {name:'Ligações Químicas',sub:'Iônica, covalente e metálica'},
+    {name:'Reações Químicas',sub:'Como tudo se transforma'},
+    {name:'Termoquímica',sub:'Calor nas reações — exo vs endo'},
+    {name:'Soluções e pH',sub:'Concentração e acidez'},
+  ]},
+  fisica:{icon:'⚡',name:'Física',topics:[
+    {name:'Cinemática',sub:'Velocidade, aceleração e movimento'},
+    {name:'Dinâmica',sub:'Leis de Newton'},
+    {name:'Energia e Trabalho',sub:'Conservação e potência'},
+    {name:'Eletricidade',sub:'Corrente, tensão e resistência'},
+    {name:'Ondas e Luz',sub:'Som, refração e eletromagnetismo'},
+  ]},
+  biologia:{icon:'🧬',name:'Biologia',topics:[
+    {name:'Célula',sub:'Mitose = xerox da célula'},
+    {name:'Genética',sub:'DNA, genes e hereditariedade'},
+    {name:'Ecologia',sub:'Cadeias alimentares e biomas'},
+    {name:'Evolução',sub:'Darwin e seleção natural'},
+    {name:'Fisiologia',sub:'Como seu corpo funciona'},
+  ]},
+  matematica:{icon:'📐',name:'Matemática',topics:[
+    {name:'Funções',sub:'Linear, quadrática e exponencial'},
+    {name:'Trigonometria',sub:'Seno, cosseno e tangente'},
+    {name:'Geometria',sub:'Plana, espacial e analítica'},
+    {name:'Probabilidade',sub:'Chances e combinatória'},
+    {name:'Logaritmos',sub:'O inverso da potenciação'},
+  ]}
+};
+
+const questions=[
+  {q:'A mitose é um processo de divisão celular. Qual a melhor analogia pra lembrar?',opts:['Xerox da célula — cópia idêntica','Mistura de dois ingredientes','Destruição de proteínas','Produção de energia'],ans:0,exp:'Certo! Mitose = xerox. A célula faz uma cópia exata de si mesma. Já a meiose é tipo "baralho embaralhado" — mistura o DNA dos pais.'},
+  {q:'Na Tabela Periódica, o que os elementos de um mesmo grupo têm em comum?',opts:['Mesmo número de nêutrons','Mesma massa atômica','Mesmo nº de elétrons na última camada','Mesmo estado físico'],ans:2,exp:'Isso! Mesma "família" = mesma quantidade de elétrons na camada de valência. Por isso reagem de forma parecida.'},
+  {q:'Um carro acelera de 0 a 72 km/h em 10 segundos. Qual a aceleração?',opts:['7,2 m/s²','2 m/s²','0,72 m/s²','72 m/s²'],ans:1,exp:'72 km/h = 20 m/s. Aceleração = ΔV/t = 20/10 = 2 m/s². Macete: sempre converte pra m/s primeiro!'},
+  {q:'Qual o formato do gráfico de uma função quadrática f(x) = ax² + bx + c?',opts:['Reta inclinada','Parábola','Círculo','Hipérbole'],ans:1,exp:'Parábola! Quando a > 0 abre pra cima (U), quando a < 0 abre pra baixo (∩). Pensa numa boca sorrindo ou triste.'},
+  {q:'Na seleção natural de Darwin, o que determina quem sobrevive?',opts:['O mais forte fisicamente','O mais adaptado ao ambiente','O mais inteligente','O que se reproduz primeiro'],ans:1,exp:'O mais adaptado — não necessariamente o mais forte! Uma barata resiste a condições que um leão não resiste.'},
+];
+
+let xp=2340,lives=3,combo=0,furyMode=false,currentQ=0,timerInterval=null,timeLeft=30,sessionXP=0;
+
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nav=document.getElementById('nav-'+name);
+  if(nav)nav.classList.add('active');
+  if(name==='ranking')renderRanking();
+}
+
+function openSubject(key){
+  const s=subjects[key];
+  document.getElementById('subjIcon').textContent=s.icon;
+  document.getElementById('subjTitle').textContent=s.name;
+  const list=document.getElementById('topicList');
+  list.innerHTML=s.topics.map(t=>`
+    <div class="topic-item" onclick="startQuiz()">
+      <div><div class="topic-name">${t.name}</div><div class="topic-sub">${t.sub}</div></div>
+      <i class="ti ti-chevron-right" style="color:var(--muted);font-size:18px;flex-shrink:0"></i>
+    </div>`).join('');
+  switchScreen('subject');
+}
+
+function startQuiz(){
+  currentQ=0;lives=3;combo=0;furyMode=false;sessionXP=0;
+  document.getElementById('comboBadge').style.display='none';
+  document.getElementById('furyOverlay').classList.remove('show');
+  updateLives();
+  switchScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=questions[currentQ];
+  document.getElementById('qNum').textContent=`Questão ${currentQ+1} de ${questions.length}`;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qOpts').innerHTML=q.opts.map((o,i)=>
+    `<button class="quiz-opt" onclick="answer(${i})">${o}</button>`).join('');
+  document.getElementById('feedbackBox').className='feedback-box';
+  document.getElementById('nextBtn').style.display='none';
+  clearInterval(timerInterval);
+  timeLeft=30;
+  const fill=document.getElementById('timerFill');
+  fill.style.width='100%';
+  fill.style.background='var(--green)';
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    const pct=Math.round((timeLeft/30)*100);
+    fill.style.width=pct+'%';
+    if(pct<40)fill.style.background='var(--amber)';
+    if(pct<15)fill.style.background='var(--red)';
+    if(timeLeft<=0){clearInterval(timerInterval);answer(-1);}
+  },1000);
+}
+
+function answer(idx){
+  clearInterval(timerInterval);
+  const q=questions[currentQ];
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.disabled=true);
+  const fb=document.getElementById('feedbackBox');
+  const opts=document.querySelectorAll('.quiz-opt');
+  if(idx===q.ans){
+    if(idx>=0)opts[idx].classList.add('correct');
+    combo++;
+    const gain=furyMode?20:10;
+    xp+=gain;sessionXP+=gain;
+    updateXP();
+    showToast(`+${gain} XP 🎉`);
+    if(combo>=5&&!furyMode){
+      furyMode=true;
+      document.getElementById('comboBadge').style.display='block';
+      document.getElementById('furyOverlay').classList.add('show');
+    }
+    fb.className='feedback-box show';
+    document.getElementById('fbTitle').textContent='🎉 Arrasou!';
+    document.getElementById('fbText').textContent=q.exp;
+  } else {
+    if(idx>=0)opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    combo=0;furyMode=false;
+    lives=Math.max(0,lives-1);
+    updateLives();
+    document.getElementById('furyOverlay').classList.remove('show');
+    document.getElementById('comboBadge').style.display='none';
+    showToast('Quase! Vê o macete 👇','bad');
+    fb.className='feedback-box show err';
+    document.getElementById('fbTitle').textContent='De boa, todo mundo erra isso. Olha o macete:';
+    document.getElementById('fbText').textContent=q.exp;
+  }
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQuestion(){
+  if(lives===0){showEnd(false);return;}
+  currentQ++;
+  if(currentQ>=questions.length){showEnd(true);return;}
+  renderQuestion();
+}
+
+function showEnd(win){
+  clearInterval(timerInterval);
+  document.getElementById('endTrophy').textContent=win?'🏆':'💪';
+  document.getElementById('endTitle').textContent=win?'Missão cumprida!':'Pode melhorar!';
+  document.getElementById('endSub').textContent=win?'Você mandou muito bem hoje! Continua assim.':'Cada erro é uma chance de aprender. Tenta de novo!';
+  document.getElementById('endXP').textContent=`+${sessionXP} XP`;
+  switchScreen('end');
+}
+
+function updateLives(){
+  document.getElementById('livesBar').innerHTML=
+    [0,1,2].map(i=>`<span class="life${i>=lives?' lost':''}">❤️</span>`).join('');
+}
+
+function updateXP(){
+  const fmt=n=>n.toLocaleString('pt-BR');
+  document.getElementById('xpPill').textContent=fmt(xp)+' XP';
+  document.getElementById('xpPts').textContent=fmt(xp)+' / 3.000 XP';
+  document.getElementById('totalXpStat').textContent=fmt(xp);
+  document.getElementById('xpFill').style.width=Math.min(100,Math.round((xp/3000)*100))+'%';
+}
+
+function renderRanking(){
+  const players=[
+    {name:'Ana Lima',xp:3210,av:'AL',c:'#7C3AED',b:'🔥'},
+    {name:'Pedro Costa',xp:2980,av:'PC',c:'#3B82F6',b:'⚡'},
+    {name:'Ju Alves',xp:2720,av:'JA',c:'#10B981',b:'🧬'},
+    {name:'Você',xp:xp,av:'R',c:'#F59E0B',b:'🎯',me:true},
+    {name:'Mateus F.',xp:1890,av:'MF',c:'#EC4899',b:''},
+    {name:'Carol S.',xp:1640,av:'CS',c:'#6366F1',b:''},
+  ].sort((a,b)=>b.xp-a.xp);
+  const posC=['gold','silver','bronze','','','',''];
+  document.getElementById('rankingList').innerHTML=players.map((p,i)=>`
+    <div class="ranking-row${p.me?' me':''}">
+      <span class="rank-pos ${posC[i]}">${i+1}</span>
+      <div class="rank-avatar" style="background:${p.c}22;color:${p.c}">${p.av}</div>
+      <div class="rank-info">
+        <div class="rank-name">${p.name}${p.me?' (você)':''}</div>
+        <div class="rank-xp">${p.xp.toLocaleString('pt-BR')} XP</div>
+      </div>
+      <span class="rank-badge">${p.b}</span>
+    </div>`).join('');
+}
+
+let toastTimer=null;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(type?' '+type:'')+' show';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
